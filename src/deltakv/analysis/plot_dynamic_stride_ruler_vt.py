@@ -154,7 +154,7 @@ def configure_matplotlib() -> None:
 def plot(data_dir: Path, output: Path) -> None:
     configure_matplotlib()
 
-    fig, ax_count = plt.subplots(figsize=(3.35, 2.51))
+    fig, ax_count = plt.subplots(figsize=(3.35, 1.65), layout="constrained")
     ax_score = ax_count.twinx()
 
     for series in COUNT_SERIES:
@@ -196,12 +196,12 @@ def plot(data_dir: Path, output: Path) -> None:
     ax_count.set_xscale("log", base=2)
     ax_count.set_yscale("log")
     ax_count.set_xlim(CONTEXT[0], CONTEXT[-1])
-    ax_count.set_ylim(45, 13000)
+    ax_count.set_ylim(90, 13000)
     ax_score.set_ylim(78, 101.5)
 
     ax_count.set_xlabel("Context Length")
-    ax_count.set_ylabel(r"Reference Token Count ($\downarrow$)")
-    ax_score.set_ylabel(r"RULER-VT Score ($\uparrow$)")
+    ax_count.set_ylabel("Reference Token\nCount ($\\downarrow$)")
+    ax_score.set_ylabel("RULER-VT\nScore ($\\uparrow$)")
     ax_count.yaxis.label.set_color(COUNT_AXIS_COLOR)
     ax_score.yaxis.label.set_color(SCORE_AXIS_COLOR)
 
@@ -238,11 +238,10 @@ def plot(data_dir: Path, output: Path) -> None:
         )
         for series in COUNT_SERIES
     ]
-    schedule_legend = ax_count.legend(
+    schedule_legend = fig.legend(
         handles=schedule_handles,
-        loc="lower center",
-        bbox_to_anchor=(0.5, 0.015),
-        ncol=2,
+        loc="outside upper center",
+        ncol=3,
         frameon=True,
         fancybox=False,
         framealpha=0.78,
@@ -254,9 +253,7 @@ def plot(data_dir: Path, output: Path) -> None:
     )
     schedule_legend.get_frame().set_linewidth(0.35)
     schedule_legend.get_frame().set_edgecolor("#d8d8d8")
-    ax_count.add_artist(schedule_legend)
 
-    fig.tight_layout(pad=0.25)
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, bbox_inches="tight", pad_inches=0.01)
 
