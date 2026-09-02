@@ -9,9 +9,7 @@ import subprocess
 import sys
 from tqdm import tqdm
 from deltakv.analysis.colors import (
-    COLOR_BLACK,
     COLOR_GRID,
-    COLOR_NEUTRAL,
     TEXT_HIGHLIGHT_1,
     TEXT_HIGHLIGHT_2,
 )
@@ -201,7 +199,7 @@ def plot_data():
 
     plt.style.use('seaborn-v0_8-whitegrid')
     # 使用 sharey=True 共享左轴
-    fig, axes = plt.subplots(1, 4, figsize=(12, 2.5), sharey=True)
+    fig, axes = plt.subplots(1, 4, figsize=(12 * 0.75, 2.5), sharey=True)
 
     # 找到基准吞吐量 (所有参数均为默认值)
     baseline_mask = pd.Series(True, index=df.index)
@@ -235,7 +233,13 @@ def plot_data():
         # --- 绘制左轴 (NTP Loss) ---
         lns1 = ax1.plot(plot_df[col], plot_df['final_loss'], marker='o', markersize=4.4,
                         linewidth=1.55, color=TEXT_HIGHLIGHT_1, label='NTP Loss', alpha=0.95)
-        lns_base = ax1.axhline(y=ORIGINAL_BASELINE, color=COLOR_BLACK, linestyle='--', linewidth=1.15, label='Baseline')
+        lns_base = ax1.axhline(
+            y=ORIGINAL_BASELINE,
+            color=TEXT_HIGHLIGHT_1,
+            linestyle='--',
+            linewidth=1.15,
+            label='NTP Baseline',
+        )
         
         # 标记默认值点
         def_val = DEFAULTS[col]
@@ -287,15 +291,14 @@ def plot_data():
             # OOM 统一放在 100% 的位置标记
             plot_df.loc[plot_df['is_oom'], 'rel_tp'] = 100.0
 
-            # 分段绘制连线：有效点之间用红色，涉及 OOM 的用灰色
+            # 分段绘制连线：吞吐量和 OOM 统一使用红色
             for j in range(len(plot_df) - 1):
                 p1 = plot_df.iloc[j]
                 p2 = plot_df.iloc[j+1]
                 is_oom_seg = p1['is_oom'] or p2['is_oom']
-                seg_color = COLOR_NEUTRAL if is_oom_seg else TEXT_HIGHLIGHT_2
                 seg_alpha = 0.45 if is_oom_seg else 0.8
                 ax2.plot([p1[col], p2[col]], [p1['rel_tp'], p2['rel_tp']], 
-                         color=seg_color, linestyle='-', linewidth=1.25, alpha=seg_alpha, zorder=1)
+                         color=TEXT_HIGHLIGHT_2, linestyle='-', linewidth=1.25, alpha=seg_alpha, zorder=1)
 
             valid_df = plot_df[~plot_df['is_oom']]
             oom_df = plot_df[plot_df['is_oom']]
@@ -304,9 +307,9 @@ def plot_data():
             lns_tp_pts = ax2.plot(valid_df[col], valid_df['rel_tp'], marker='s', markersize=4.5,
                                  linestyle='', color=TEXT_HIGHLIGHT_2, label='Throughput', zorder=2)
             
-            # 标记 OOM (100% 处的灰色叉号)
+            # 标记 OOM (100% 处的红色叉号)
             if not oom_df.empty:
-                lns_oom = ax2.plot(oom_df[col], oom_df['rel_tp'], marker='x', color=COLOR_NEUTRAL,
+                lns_oom = ax2.plot(oom_df[col], oom_df['rel_tp'], marker='x', color=TEXT_HIGHLIGHT_2,
                                   linestyle='', markersize=6.5, markeredgewidth=1.2, label='OOM', zorder=3)
                 if 'OOM' not in all_labels:
                     all_handles.extend(lns_oom)

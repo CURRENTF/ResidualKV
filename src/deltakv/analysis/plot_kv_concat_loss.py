@@ -259,6 +259,7 @@ def plot(
             "zorder": 4,
         },
         "Split K/V": {
+            "legend_label": "Separate K/V",
             "color": RULER_VT_SCORE_AXIS_COLOR,
             "linewidth": 1.45,
             "marker": "s",
@@ -274,7 +275,7 @@ def plot(
         ax.plot(
             steps,
             values,
-            label=label,
+            label=style.get("legend_label", label),
             color=style["color"],
             linewidth=style["linewidth"],
             marker=style["marker"],
